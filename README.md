@@ -14,7 +14,8 @@ Private document generator: invoice, receipt, proposal, agreement. A static Vite
 ## Where data lives
 - `content/` in the repo: starter text only (service names, default terms, copyright, agreement clauses). Changing these files changes the starting point after a redeploy.
 - This browser only (localStorage): logo, bank accounts, invoice counter, your service-list changes, and your edited default terms. Use Settings > Export backup regularly, and Import backup on a new browser.
-- The default GB Studios bank account is kept in the code on purpose (`src/main.js`), so it works on any browser. Keep the repo private. Don't commit client details or finished invoices.
+- The GB Studios bank accounts are built into the code on purpose (`BANK_DEFAULT` in `src/main.js`), so they show in Settings on any browser or address. An account edited in Settings is saved in this browser and wins for that currency. Keep the repo private. Don't commit client details or finished invoices.
+- Saved clients (Clients page, and "Saved clients" on the invoice form) live in this browser only, like the other settings. They are included in Settings > Export backup.
 - Proposals can show the total in up to 2 extra currencies. Rates come from open.er-api.com (free, no key) when you pick a currency, and you can type over them.
 
 ## Not included yet
