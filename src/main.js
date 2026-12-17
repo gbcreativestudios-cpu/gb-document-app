@@ -178,20 +178,21 @@ if(t==="receipt"){
   const eqNote=EQ.length&&s.rd?`Exchange rates as of ${dfmt(s.rd)}`:"";
   const MS=M.length?`<div class="sl">MILESTONES</div><ul class="bu sm">${M.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"",KT=T.length?`<div class="sl">KEY TERMS</div><ul class="bu sm">${T.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"",AC=s.acc?`<div class="ac">${nl(s.acc)}</div>`:"";
   h+=`<div class="ti">${esc(s.title)}</div>${s.sub?`<div class="su">${esc(s.sub)}</div>`:""}`;
+  // Deliverables grouped: each "# heading" starts a new group.
+  const G=[];for(const x of L){if(x[0]==="#")G.push({t:x.slice(1).trim(),a:[]});else{if(!G.length)G.push({t:"",a:[]});G[G.length-1].a.push(x)}}
   if(s.lay==="Modern"){
-   // Deliverables grouped into cards: each "# heading" starts a new card.
-   const G=[];for(const x of L){if(x[0]==="#")G.push({t:x.slice(1).trim(),a:[]});else{if(!G.length)G.push({t:"",a:[]});G[G.length-1].a.push(x)}}
    h+=`<div class="m-meta"><div><small>PREPARED FOR</small><b>${esc(s.cn)||"—"}</b></div><div><small>DATE</small><b>${dfmt(s.date)}</b></div>${s.time?`<div><small>TIMELINE</small><b>${esc(s.time)}</b></div>`:""}</div>
    ${s.ov?`<p class="ov">${nl(s.ov)}</p>`:""}<div class="sl">DELIVERABLES</div><div class="m-dv">${G.map(g=>`<div class="m-g">${g.t?`<h5>${esc(g.t)}</h5>`:""}<ol>${g.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`).join("")}</div>
    ${pr?`<div class="m-inv"><div class="m-tot"><small>TOTAL INVESTMENT</small><strong>${fm(pr,cu)} <span>(${cu})</span></strong>${EQ.length?`<em>Equivalent to ${EQ.join(" · ")}</em>`:""}${eqNote?`<i>${eqNote}</i>`:""}</div>
    <div class="m-pay"><div><small>${dp}% UPFRONT</small><b>${fm(d1,cu)}</b></div><div><small>${100-dp}% ON COMPLETION</small><b>${fm(pr-d1,cu)}</b></div></div></div>`:`<div class="tl">Payment Schedule : <b>${dp}% upfront and ${100-dp}% upon completion</b></div>`}
    ${MS}${KT}${AC}`}
-  else h+=`<div class="pm"><div><small>PREPARED FOR</small>${esc(s.cn)}</div><div><small>DATE</small>${dfmt(s.date)}</div></div>${s.ov?`<p class="ov">${nl(s.ov)}</p>`:""}<div class="sl">DELIVERABLES</div><ul class="bu">${L.map(x=>x[0]==="#"?`<li class="gh">${esc(x.slice(1).trim())}</li>`:`<li>${esc(x)}</li>`).join("")}</ul>${pr?`<div class="pb"><small>TOTAL INVESTMENT</small><div class="pv"><span>${fm(pr,cu)}(${cu})</span>${EQ.length?`<em>Equivalent to ${EQ.join(" · ")}</em>`:""}${eqNote?`<i>${eqNote}</i>`:""}</div></div>`:""}<div class="tl">${s.time?`Project Timeline : <b>${esc(s.time)}</b><br>`:""}Payment Schedule : <b>${dp}% upfront${pr?` (${fm(d1,cu)})`:""} and ${100-dp}% upon completion${pr?` (${fm(pr-d1,cu)})`:""}</b></div>${MS}${KT}${AC}`}
+  else h+=`<div class="pm"><div><small>PREPARED FOR</small>${esc(s.cn)}</div><div><small>DATE</small>${dfmt(s.date)}</div></div>${s.ov?`<p class="ov">${nl(s.ov)}</p>`:""}<div class="sl">DELIVERABLES</div><div class="bu">${G.map(g=>`<div class="bg${g.a.length>10?" big":""}">${g.t?`<div class="gh">${esc(g.t)}</div>`:""}<ul>${g.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>${pr?`<div class="pb"><small>TOTAL INVESTMENT</small><div class="pv"><span>${fm(pr,cu)}(${cu})</span>${EQ.length?`<em>Equivalent to ${EQ.join(" · ")}</em>`:""}${eqNote?`<i>${eqNote}</i>`:""}</div></div>`:""}<div class="tl">${s.time?`Project Timeline : <b>${esc(s.time)}</b><br>`:""}Payment Schedule : <b>${dp}% upfront${pr?` (${fm(d1,cu)})`:""} and ${100-dp}% upon completion${pr?` (${fm(pr-d1,cu)})`:""}</b></div>${MS}${KT}${AC}`}
  if(t==="agreement"){const C=(s.cl||"").split(/\n\s*\n/).filter(x=>x.trim());if(DEF.copyright_in_agreement&&DEF.copyright.trim())C.push("Copyright\n"+DEF.copyright.trim());
   h+=`<div class="ti">${esc(s.title)}</div>${s.sub?`<div class="su">${esc(s.sub)}</div>`:""}<div class="pt" style="margin-top:30px"><div><b>Party A</b><br>${nl(s.pa)}</div><div><b>Party B</b><br>${nl(s.pb)}</div></div>
   <div class="cl">${C.map((x,i)=>{const[a,...r]=x.split("\n");return`<h4>${i+1}. ${esc(a)}</h4>${r.length?`<p>${esc(r.join("\n"))}</p>`:""}`}).join("")}</div>
   <div class="pt"><div class="ln">Signed for Party A<br>Date:</div><div class="ln">Signed for Party B<br>Date:</div></div>`}
- $("paper").className=(t==="proposal"||t==="agreement")?"pp":"";$("paper").innerHTML=h+FOOT;
+ const long=t==="proposal"&&(s.list||"").split("\n").filter(x=>x.trim()&&x.trim()[0]!=="#").length>15;
+ $("paper").className=(t==="proposal"||t==="agreement")?"pp"+(long?" long":""):"";$("paper").innerHTML=h+FOOT;
  let w=$("bw");if(w)w.innerHTML=warn?`<div class="warn">${esc(warn)}</div>`:"";fit()}
 function fit(){const p=$("paper"),w=$("pvw");if(!p||!w)return;const av=w.parentElement.clientWidth,W=p.offsetWidth,sc=Math.min(1,av/W);p.style.transform=`scale(${sc})`;w.style.width=W*sc+"px";w.style.height=p.offsetHeight*sc+"px"}
 window.addEventListener("resize",fit);
