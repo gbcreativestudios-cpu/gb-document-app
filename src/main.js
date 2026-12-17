@@ -227,14 +227,15 @@ if(t==="receipt"){
  $("paper").className=(t==="proposal"||t==="agreement")?"pp"+(long?" long":""):"";$("paper").innerHTML=h+FOOT;
  if(t==="proposal")packCards();
  let w=$("bw");if(w)w.innerHTML=warn?`<div class="warn">${esc(warn)}</div>`:"";fit()}
-// Deliverable cards: tallest first, filled across rows (each card goes into the shortest of 3 columns),
+// Deliverable cards: first group first, then tallest to shortest, filled across rows (each card goes into the shortest of 3 columns),
 // so the shortest cards land at the end. The last card in each column stretches so all columns end level.
 function packCards(){const dv=document.querySelector("#paper .m-dv");if(!dv)return;const cards=[...dv.children];
  const n=Math.max(1,Math.min(3,cards.length)); // 1 or 2 groups use the full width
  if(n===1&&cards[0]){const k=cards[0].querySelectorAll("li").length;cards[0].querySelector("ol").style.columnCount=k>=6?3:k>=3?2:1}
  const cols=Array.from({length:n},()=>{const c=document.createElement("div");c.className="m-col";return c});dv.replaceChildren(...cols);
  cards.forEach(c=>cols[0].appendChild(c));const hs=new Map(cards.map(c=>[c,c.offsetHeight]));
- const H=cols.map(()=>0);[...cards].sort((a,b)=>hs.get(b)-hs.get(a)).forEach(c=>{const i=H.indexOf(Math.min(...H));cols[i].appendChild(c);H[i]+=hs.get(c)+12})}
+ // The first group always stays first (top left); the rest go tallest to shortest.
+ const H=cols.map(()=>0);[cards[0],...cards.slice(1).sort((a,b)=>hs.get(b)-hs.get(a))].forEach(c=>{const i=H.indexOf(Math.min(...H));cols[i].appendChild(c);H[i]+=hs.get(c)+12})}
 function fit(){const p=$("paper"),w=$("pvw");if(!p||!w)return;const av=w.parentElement.clientWidth,W=p.offsetWidth,sc=Math.min(1,av/W);p.style.transform=`scale(${sc})`;w.style.width=W*sc+"px";w.style.height=p.offsetHeight*sc+"px"}
 window.addEventListener("resize",fit);
 window.addEventListener("beforeprint",()=>{const p=$("paper");if(!p)return;p.style.transform="scale(1.3333)";const W=p.offsetWidth,H=Math.max(p.offsetHeight,1);let st=document.getElementById("pgs");if(!st){st=document.createElement("style");st.id="pgs";document.head.appendChild(st)}st.textContent=`@media print{@page{size:${W}pt ${H}pt;margin:0}.pvw{width:${W*4/3}px!important;height:${H*4/3}px!important}}`});window.addEventListener("afterprint",()=>{fit();if(cur==="invoice"){const m=String(S.invoice.no||"").match(/(\d+)\s*$/);INV=(m?parseInt(m[1],10):INV)+1;saveINV();invTouched=false;S.invoice.no=invNo();const e=document.querySelector('[data-k="no"]');if(e)e.value=S.invoice.no;paper()}});
