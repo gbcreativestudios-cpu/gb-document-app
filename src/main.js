@@ -24,7 +24,11 @@ const invNo=()=>"INV"+String(INV).padStart(4,"0");
 function dl(){let d=$("svl");if(!d){d=document.createElement("datalist");d.id="svl";document.body.appendChild(d)}d.innerHTML=Object.values(SV).flat().map(x=>`<option value="${esc(x)}">`).join("")}
 // Built-in accounts: always present on any browser or address. Anything edited in Settings and
 // saved in this browser takes priority for that currency; an empty currency falls back to these.
-const BANK_DEFAULT={NGN:{name:"GB STUDIOS LTD.",acct:"0080523838",bank:"STANBIC IBTC",iban:"",swift:""},USD:{},EUR:{},GBP:{}};
+const BANK_DEFAULT={
+ NGN:{name:"GB STUDIOS LTD.",acct:"0080523838",bank:"STANBIC IBTC",iban:"",swift:""},
+ USD:{name:"Balogun Gabriel Bolarin",acct:"210820099188",bank:"Lead",iban:"",swift:""},
+ EUR:{name:"Balogun Gabriel Bolarin",acct:"36025776",bank:"Clear Junction Limited",iban:"GB50CLJU04130736025776",swift:"CLJUGB21XXX"},
+ GBP:{name:"Balogun Gabriel Bolarin",acct:"36025776",bank:"Clear Junction Limited",iban:"",swift:""}};
 let BANK={};{let b={};try{b=JSON.parse(localStorage.getItem("gb_bank")||"null")||{}}catch(e){}
  for(const c of Object.keys(BANK_DEFAULT))BANK[c]=b[c]&&b[c].acct?b[c]:{...BANK_DEFAULT[c]}}
 // Saved clients (name, phone, location, other details), kept in this browser and in backups.
@@ -55,11 +59,13 @@ const CLAUSES=DEF.agreement_clauses;
 const DEFIT={quotation:[{d:"Poster",q:1,p:""},{d:"Anticipation poster",q:1,p:""},{d:"Motion poster",q:1,p:""}]};
 const CUR={k:"cur",l:"Currency (choose explicitly)",t:"sel",o:["NGN","USD","EUR","GBP"],d:"NGN"};
 const CL=[{k:"cn",l:"Client name",d:""},{k:"cd",l:"Client details (one per line)",t:"area",r:3,d:""}];
+// Optional conversion: a switch, then up to 2 other currencies with editable rates.
+const EQF=(e1,e2,on)=>[{k:"conv",t:"chk",l:"Show amount in other currencies",d:on},{k:"eq1",t:"eq",i:1,d:e1},{k:"r1",t:"skip",d:""},{k:"eq2",t:"eq",i:2,d:e2},{k:"r2",t:"skip",d:""},{k:"rd",t:"skip",d:""}];
 const CLINV=[{k:"_cli",t:"cli"},{k:"cn",l:"Client name",d:""},{k:"ph",l:"Phone number",d:""},{k:"loc",l:"Location",d:""},{k:"cd",l:"Other details (optional, one per line)",t:"area",r:2,d:""}];
 const DOCS={
-invoice:{n:"Invoice",items:1,f:[{k:"no",l:"Invoice number",d:"INV0080"},{k:"date",l:"Date",t:"date",d:today()},{k:"due",l:"Due date",d:"ON RECEIPT"},CUR,...CLINV,{k:"vat",l:"VAT %",t:"num",d:"0"},{k:"paid",l:"Amount paid",t:"num",d:"0"},{k:"pay",l:"Payment type",t:"sel",o:["PART PAYMENT","FULL PAYMENT","(none ticked)"],d:"(none ticked)"}]},
+invoice:{n:"Invoice",items:1,f:[{k:"no",l:"Invoice number",d:"INV0080"},{k:"date",l:"Date",t:"date",d:today()},{k:"due",l:"Due date",d:"ON RECEIPT"},CUR,...CLINV,{k:"vat",l:"VAT %",t:"num",d:"0"},{k:"paid",l:"Amount paid",t:"num",d:"0"},{k:"pay",l:"Payment type",t:"sel",o:["PART PAYMENT","FULL PAYMENT","(none ticked)"],d:"(none ticked)"},...EQF("USD","",false)]},
 receipt:{n:"Receipt",f:[{k:"no",l:"Receipt number",d:"REC0001"},{k:"date",l:"Payment date",t:"date",d:today()},{k:"inv",l:"Related invoice",d:"INV0080"},CUR,...CL2,{k:"desc",l:"Payment for (description)",t:"area",r:3,d:"Event poster package — 50% upfront payment"},{k:"paid",l:"Amount actually received",t:"num",d:"0"},{k:"tot",l:"Invoice total (optional — used for remaining balance)",t:"num",d:""},{k:"pay",l:"Payment type",t:"sel",o:["Auto","PART PAYMENT","FULL PAYMENT"],d:"Auto"},{k:"meth",l:"Payment method",d:"Bank transfer"},{k:"ref",l:"Transaction reference (optional)",d:""},{k:"acc",l:"Account credited (optional)",d:""}]},
-proposal:{n:"Proposal",f:[{k:"title",l:"Title",d:"Visual Proposal & Quotation"},{k:"sub",l:"Project (italic subtitle)",d:"Lumen Night Live – Hosted by Lumen Events"},{k:"cn",l:"Prepared for",d:"Mrs Adaeze Okafor, Lumen Events Ltd."},{k:"date",l:"Date",t:"date",d:today()},{k:"ov",l:"Project overview (optional)",t:"area",r:4,d:"GB Studios will design the complete visual campaign for Lumen Night Live, from the first announcement to the final thank-you post, so the event looks consistent across social media, print and screens."},{k:"list",l:"Deliverables — one per line; start a line with # for a group heading",t:"area",r:12,d:"# Announcement & Promotion\nArtist announcement poster\nMain event poster\nTicket announcement poster\nLineup poster (complete list of performers)\nEarly-bird ticket poster\nSponsor announcement poster\nVenue reveal poster\n# Motion Visuals\nMotion event poster (post + story formats)\nCountdown motion visuals (7-day sequence)\nArtist intro reels (x5)\nLineup motion reveal\nTicket sales motion graphic\n# Social Media Kit\nInstagram highlight covers\nStory templates (x6)\nCarousel post templates (x3)\nProfile banner (X, Facebook, YouTube)\nEvent hashtag graphic\n# Print\nA3 event poster\nFlyer (A5, double-sided)\nRollup banner\nWristband design\nBackdrop / step-and-repeat\n# Event Day & After\nFinal reminder poster\nLive screen visuals (LED)\nStage name cards\nThank You poster\nRecap highlight graphic"},{k:"cur",l:"Currency",t:"sel",o:ALLCUR,d:"EUR"},{k:"price",l:"Total price (you enter it)",t:"num",d:""},{k:"eq1",t:"eq",i:1,d:"USD"},{k:"r1",t:"skip",d:""},{k:"eq2",t:"eq",i:2,d:"NGN"},{k:"r2",t:"skip",d:""},{k:"rd",t:"skip",d:""},{k:"dep",l:"Upfront payment %",t:"num",d:"50"},{k:"time",l:"Project timeline",d:"6 Weeks (until the end of the event)"},{k:"ms",l:"Milestones (optional, one per line)",t:"area",r:3,d:""},{k:"terms",l:"Key terms (one per line)",t:"area",r:6,d:DEF.proposal_terms},{k:"acc",l:"Acceptance note",t:"area",r:3,d:DEF.acceptance}]},
+proposal:{n:"Proposal",f:[{k:"title",l:"Title",d:"Visual Proposal & Quotation"},{k:"sub",l:"Project (italic subtitle)",d:"Lumen Night Live – Hosted by Lumen Events"},{k:"cn",l:"Prepared for",d:"Mrs Adaeze Okafor, Lumen Events Ltd."},{k:"date",l:"Date",t:"date",d:today()},{k:"ov",l:"Project overview (optional)",t:"area",r:4,d:"GB Studios will design the complete visual campaign for Lumen Night Live, from the first announcement to the final thank-you post, so the event looks consistent across social media, print and screens."},{k:"list",l:"Deliverables — one per line; start a line with # for a group heading",t:"area",r:12,d:"# Announcement & Promotion\nArtist announcement poster\nMain event poster\nTicket announcement poster\nLineup poster (complete list of performers)\nEarly-bird ticket poster\nSponsor announcement poster\nVenue reveal poster\n# Motion Visuals\nMotion event poster (post + story formats)\nCountdown motion visuals (7-day sequence)\nArtist intro reels (x5)\nLineup motion reveal\nTicket sales motion graphic\n# Social Media Kit\nInstagram highlight covers\nStory templates (x6)\nCarousel post templates (x3)\nProfile banner (X, Facebook, YouTube)\nEvent hashtag graphic\n# Print\nA3 event poster\nFlyer (A5, double-sided)\nRollup banner\nWristband design\nBackdrop / step-and-repeat\n# Event Day & After\nFinal reminder poster\nLive screen visuals (LED)\nStage name cards\nThank You poster\nRecap highlight graphic"},{k:"cur",l:"Currency",t:"sel",o:ALLCUR,d:"EUR"},{k:"price",l:"Total price (you enter it)",t:"num",d:""},...EQF("USD","NGN",true),{k:"dep",l:"Upfront payment %",t:"num",d:"50"},{k:"time",l:"Project timeline",d:"6 Weeks (until the end of the event)"},{k:"ms",l:"Milestones (optional, one per line)",t:"area",r:3,d:""},{k:"terms",l:"Key terms (one per line)",t:"area",r:6,d:DEF.proposal_terms},{k:"acc",l:"Acceptance note",t:"area",r:3,d:DEF.acceptance}]},
 agreement:{n:"Agreement",f:[{k:"title",l:"Title",d:"Service Agreement"},{k:"sub",l:"Reference / date line",d:"Agreement for Event Visuals – Lumen Night Live"},{k:"pa",l:"Party A (details)",t:"area",r:3,d:"GB Studios Ltd.\nRC: 9295569\nOsun, Nigeria."},{k:"pb",l:"Party B (details)",t:"area",r:3,d:"Lumen Events Ltd.\nAdaeze Okafor\nLagos, Nigeria"},{k:"cl",l:"Clauses — blank line between clauses; first line of each = heading. Your own wording only.",t:"area",r:12,d:CLAUSES}]}
 };
 const S={};for(const[k,d]of Object.entries(DOCS)){S[k]={items:JSON.parse(JSON.stringify(DEFIT[k]||[{d:"",q:1,p:""}]))};d.f.forEach(f=>S[k][f.k]=f.d)}
@@ -71,7 +77,8 @@ const eqHint=(st,i)=>{const c=st["eq"+i],r=st["r"+i];if(!c)return"";if(c===st.cu
 function fld(f,st){const v=esc(st[f.k]);const id=`f_${f.k}`;
  if(f.t==="skip")return"";
  if(f.t==="cli")return`<label>Saved clients</label><div class="eq" style="grid-template-columns:1fr auto"><select id="clp"><option value="">${CLI.length?"— pick a saved client —":"— no saved clients yet —"}</option>${CLI.map((c,i)=>`<option value="${i}">${esc(c.name)}${c.loc?" — "+esc(c.loc):""}</option>`).join("")}</select><button type="button" id="cls">Save client</button></div><div class="hint" id="clh">Pick one to fill the fields below, or fill them in and press Save client.</div>`;
- if(f.t==="eq"){const i=f.i;return`${i===1?`<label style="display:flex;justify-content:space-between;align-items:center">Show equivalent in (optional, up to 2 more)<button type="button" id="rfr" class="lnk">Use today’s rates</button></label>`:`<label></label>`}<div class="eq"><select data-k="eq${i}"><option value="">— none —</option>${ALLCUR.map(o=>`<option ${o===st["eq"+i]?"selected":""}>${o}</option>`).join("")}</select><input data-k="r${i}" type="number" min="0" step="any" placeholder="Rate" aria-label="Exchange rate ${i}" value="${esc(st["r"+i])}"></div><div class="hint" id="rh${i}">${esc(eqHint(st,i))}</div>`}
+ if(f.t==="chk")return`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:14px"><input type="checkbox" data-k="${f.k}" style="width:auto" ${st[f.k]?"checked":""}> ${f.l}</label>`;
+ if(f.t==="eq"){if(!st.conv)return"";const i=f.i;return`${i===1?`<label style="display:flex;justify-content:space-between;align-items:center">Convert to (up to 2 currencies)<button type="button" id="rfr" class="lnk">Use today’s rates</button></label>`:`<label></label>`}<div class="eq"><select data-k="eq${i}"><option value="">— none —</option>${ALLCUR.map(o=>`<option ${o===st["eq"+i]?"selected":""}>${o}</option>`).join("")}</select><input data-k="r${i}" type="number" min="0" step="any" placeholder="Rate" aria-label="Exchange rate ${i}" value="${esc(st["r"+i])}"></div><div class="hint" id="rh${i}">${esc(eqHint(st,i))}</div>`}
  if(f.t==="area")return`<label>${f.l}</label><textarea data-k="${f.k}" rows="${f.r||3}">${v}</textarea>`;
  if(f.t==="sel")return`<label>${f.l}</label><select data-k="${f.k}">${f.o.map(o=>`<option ${o===st[f.k]?"selected":""}>${o}</option>`).join("")}</select>`;
  return`<label>${f.l}</label><input ${f.ro?"readonly":""} data-k="${f.k}" type="${f.t==="num"?"number":f.t==="date"?"date":"text"}" ${f.t==="num"?'min="0" step="any"':""} value="${v}">`}
@@ -118,10 +125,11 @@ function render(){nav();const v=$("view");
  v.innerHTML=`<div class="grid"><div class="form"><div class="card"><h3>${d.n} details</h3>${d.f.map(f=>fld(f,st)).join("")}<div id="bw"></div></div>
  ${d.items?`<div class="card"><h3>Line items — you set every price</h3><div class="hint" style="margin:0 0 4px">In each Description, pick from your list (click the field) or just type. Edit the list under “Services list”.</div><button id="add">+ Add line</button><div id="items"></div></div>`:""}</div>
  <div><div class="pvw" id="pvw"><div id="paper"></div></div></div></div>`;
- v.querySelectorAll("[data-k]").forEach(e=>e.oninput=e.onchange=()=>{const k=e.dataset.k;st[k]=e.value;if(cur==="invoice"&&k==="no")invTouched=true;
-  if(cur==="proposal"){if(k==="cur"||k==="eq1"||k==="eq2")autoRates(k==="cur"?[1,2]:[+k[2]]);if(k==="r1"||k==="r2"){st.rd=today();$("rh"+k[1]).textContent=eqHint(st,+k[1])}}
+ v.querySelectorAll("[data-k]").forEach(e=>e.oninput=e.onchange=ev=>{const k=e.dataset.k;if(e.type==="checkbox"&&ev.type==="input")return;st[k]=e.type==="checkbox"?e.checked:e.value;if(cur==="invoice"&&k==="no")invTouched=true;
+  if(k==="conv"){render();if(st.conv)autoRates([1,2]);return}
+  if(st.conv){if(k==="cur"||k==="eq1"||k==="eq2")autoRates(k==="cur"?[1,2]:[+k[2]]);if(k==="r1"||k==="r2"){st.rd=today();$("rh"+k[1]).textContent=eqHint(st,+k[1])}}
   paper()});
- if(cur==="proposal")$("rfr").onclick=()=>autoRates([1,2]);
+ if($("rfr"))$("rfr").onclick=()=>autoRates([1,2]);
  if(cur==="invoice"){
   $("clp").onchange=e=>{const c=CLI[e.target.value];if(!c)return;Object.assign(st,{cn:c.name,ph:c.phone||"",loc:c.loc||"",cd:c.other||""});render();$("clh").textContent=`Filled from saved client: ${c.name}.`};
   $("cls").onclick=()=>{const n=(st.cn||"").trim();if(!n){$("clh").textContent="Type the client’s name first.";return}
@@ -130,13 +138,17 @@ function render(){nav();const v=$("view");
  if(d.items){$("add").onclick=()=>{st.items.push({d:"",q:1,p:""});items();paper()};items()}
  paper()}
 // Fill the equivalent rates from today's live rates (the user can still type over them).
-async function autoRates(which){const st=S.proposal;
+async function autoRates(which,doc=cur){const st=S[doc];if(!st||!st.conv)return;
  for(const i of which){st["r"+i]="";const h=$("rh"+i),inp=document.querySelector(`[data-k="r${i}"]`);if(inp)inp.value="";if(h)h.textContent=eqHint(st,i)}
  const need=which.filter(i=>st["eq"+i]&&st["eq"+i]!==st.cur);if(!need.length){paper();return}
- try{const R=await getRates(st.cur);for(const i of need){const r=R.r[st["eq"+i]];if(!r)continue;st["r"+i]=String(+r.toPrecision(6));st.rd=R.t;
-   if(cur==="proposal"){const inp=document.querySelector(`[data-k="r${i}"]`);if(inp)inp.value=st["r"+i];$("rh"+i).textContent=eqHint(st,i)}}}
- catch(e){for(const i of need){const h=$("rh"+i);if(h&&cur==="proposal")h.textContent="Couldn’t get today’s rate (offline?). Type the rate yourself."}}
- if(cur==="proposal")paper()}
+ try{const R=await getRates(st.cur);for(const i of need){let r=R.r[st["eq"+i]];if(!r)continue;
+   // Small rates (e.g. NGN→USD) come back with few digits; work them out from the other direction instead.
+   if(r<0.01){try{const inv=(await getRates(st["eq"+i])).r[st.cur];if(inv)r=1/inv}catch(x){}}st["r"+i]=String(+r.toPrecision(6));st.rd=R.t;
+   if(cur===doc){const inp=document.querySelector(`[data-k="r${i}"]`);if(inp)inp.value=st["r"+i];$("rh"+i).textContent=eqHint(st,i)}}}
+ catch(e){for(const i of need){const h=$("rh"+i);if(h&&cur===doc)h.textContent="Couldn’t get today’s rate (offline?). Type the rate yourself."}}
+ if(cur===doc)paper()}
+// "Equivalent to …" amounts, only when conversion is switched on.
+const eqList=(s,m,base)=>s.conv?[1,2].map(i=>({c:s["eq"+i],r:parseFloat(s["r"+i])})).filter(e=>e.c&&e.c!==base&&e.r>0).map(e=>`${fm(conv(m,e.r),e.c)} (${e.c})`):[];
 function items(){const st=S[cur],el=$("items");el.innerHTML=st.items.map((it,i)=>`<div class="it"><input list="svl" data-i="${i}" data-f="d" value="${esc(it.d)}" placeholder="Pick from list or type"><div class="r3"><input data-i="${i}" data-f="q" type="number" min="0" step="any" value="${it.q}" aria-label="Quantity"><input data-i="${i}" data-f="p" type="number" min="0" step="any" value="${it.p}" placeholder="Enter unit price" aria-label="Unit price"><button class="x" data-x="${i}" aria-label="Remove">✕</button></div></div>`).join("");
  el.querySelectorAll("input").forEach(e=>e.oninput=()=>{st.items[e.dataset.i][e.dataset.f]=e.value;paper()});
  el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{st.items.splice(b.dataset.x,1);items();paper()})}
@@ -182,6 +194,7 @@ if(t==="receipt"){
   ${rows.map(r=>`<tr><td>${esc(r.d)||"&nbsp;"}</td><td class="qc">${r.q}</td><td class="ur">${r.e?"":fm(r.u,c)}</td><td class="am">${r.e?"":fm(r.a,c)}</td></tr>`).join("")}</tbody></table>`;
   const R=(l,v)=>`<div class="tr"><span class="l">${l}</span><span class="v">${v}</span></div>`;
   if(t==="invoice")h+=`<div class="tt">${R("SUBTOTAL:",fm(sub,c))}${R(`VAT (${vr}%):`,fm(vat,c))}${R("TOTAL:",fm(tot,c))}${R("PAID:",fm(paid,c))}</div><div class="bb"><span class="l">BALANCE DUE</span><span class="v">${fm(bal,c)}</span></div>`;
+  if(t==="invoice"){const EQ=eqList(s,bal>0?bal:tot,c);if(EQ.length)h+=`<div class="bq">Equivalent to ${EQ.join(" · ")}${s.rd?`<i>Exchange rates as of ${dfmt(s.rd)}</i>`:""}</div>`}
   if(t==="quotation")h+=`<div class="tt">${R("SUBTOTAL:",fm(sub,c))}${R(`VAT (${vr}%):`,fm(vat,c))}</div><div class="bb"><span class="l">TOTAL</span><span class="v">${fm(tot,c)}</span></div>`;
   if(t==="receipt")h+=`<div class="tt">${R("TOTAL:",fm(sub,c))}${R("RECEIVED:",fm(paid,c))}</div><div class="bb"><span class="l">BALANCE</span><span class="v">${fm(sub-paid,c)}</span></div>`;
   if(t==="invoice"){const b=BANK[c]||{};
@@ -195,7 +208,7 @@ if(t==="receipt"){
  if(t==="proposal"){const pr=mn(s.price),dp=Math.min(100,Math.max(0,parseFloat(s.dep)||0)),d1=Math.round(pr*dp/100),cu=s.cur;
   const L=(s.list||"").split("\n").map(x=>x.trim()).filter(Boolean),M=(s.ms||"").split("\n").filter(x=>x.trim()),T=(s.terms||"").split("\n").filter(x=>x.trim());if(DEF.copyright_in_proposal&&DEF.copyright.trim())T.push(DEF.copyright.trim());
   // Equivalents in up to 2 other currencies, at the rates on the form.
-  const EQ=[1,2].map(i=>({c:s["eq"+i],r:parseFloat(s["r"+i])})).filter(e=>e.c&&e.c!==cu&&e.r>0).map(e=>`${fm(conv(pr,e.r),e.c)} (${e.c})`);
+  const EQ=eqList(s,pr,cu);
   const eqNote=EQ.length&&s.rd?`Exchange rates as of ${dfmt(s.rd)}`:"";
   const MS=M.length?`<div class="sl">MILESTONES</div><ul class="bu sm">${M.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"",KT=T.length?`<div class="sl">KEY TERMS</div><ul class="bu sm">${T.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"",AC=s.acc?`<div class="ac">${nl(s.acc)}</div>`:"";
   h+=`<div class="ti">${esc(s.title)}</div>${s.sub?`<div class="su">${esc(s.sub)}</div>`:""}`;
@@ -225,7 +238,7 @@ function packCards(){const dv=document.querySelector("#paper .m-dv");if(!dv)retu
 function fit(){const p=$("paper"),w=$("pvw");if(!p||!w)return;const av=w.parentElement.clientWidth,W=p.offsetWidth,sc=Math.min(1,av/W);p.style.transform=`scale(${sc})`;w.style.width=W*sc+"px";w.style.height=p.offsetHeight*sc+"px"}
 window.addEventListener("resize",fit);
 window.addEventListener("beforeprint",()=>{const p=$("paper");if(!p)return;p.style.transform="scale(1.3333)";const W=p.offsetWidth,H=Math.max(p.offsetHeight,1);let st=document.getElementById("pgs");if(!st){st=document.createElement("style");st.id="pgs";document.head.appendChild(st)}st.textContent=`@media print{@page{size:${W}pt ${H}pt;margin:0}.pvw{width:${W*4/3}px!important;height:${H*4/3}px!important}}`});window.addEventListener("afterprint",()=>{fit();if(cur==="invoice"){const m=String(S.invoice.no||"").match(/(\d+)\s*$/);INV=(m?parseInt(m[1],10):INV)+1;saveINV();invTouched=false;S.invoice.no=invNo();const e=document.querySelector('[data-k="no"]');if(e)e.value=S.invoice.no;paper()}});
-autoRates([1,2]); // fill the default equivalents with today's rates
+autoRates([1,2],"proposal"); // fill the default equivalents with today's rates
 if(document.fonts)document.fonts.ready.then(()=>{if(cur==="proposal")paper()}); // re-pack cards once fonts are loaded
 $("dl").onclick=()=>{const s=S[cur];document.title=(s.no||DOCS[cur].n)+" - GB Studios";window.print()};
 render();
